@@ -1094,7 +1094,9 @@ STORY_PLAN = {
 }
 
 
-STORY_BIG = ['🚀', '🏆', '💥', '📉', '', '']
+STORY_BIG = {'weekly': ['🚀', '🏆', '💥', '📉', '', ''],
+             'morning': ['📰', '🏆', '💥', '☕', '', ''],
+             'afternoon': ['📊', '🏆', '💥', '😨', '', '']}
 
 
 def story_panels(kind, message, extra=''):
@@ -1149,7 +1151,7 @@ def story_panels(kind, message, extra=''):
             return None
         big = str(p.get('big') or '')[:4]
         if not big or big == emoji or big == p.get('emoji'):
-            big = STORY_BIG[i] if i < len(STORY_BIG) else ''
+            big = STORY_BIG[kind][i] if i < len(STORY_BIG[kind]) else ''
         clean.append({'title': title, 'emoji': emoji, 'big': big,
                       'lines': lines, 'bubble': bubble, 'badge': badge})
     return clean if len(clean) >= 4 else None
@@ -1189,33 +1191,48 @@ def morning_extra():
     return '\n'.join(a.get(k, '') for k in ('headline', 'tldr', 'bottomline') if a.get(k))
 
 
-async def send(message, recipients, image=None):
-    """Sends to each recipient; one failure doesn't stop the others. The
-    comic picture (if any) follows the text; its failure doesn't count.
+async def send(message, recipients, image=None, comic_only=False):
+    """Sends to each recipient; one failure doesn't stop the others.
+    comic_only: send the comic picture alone (caption: the heading and the
+    site link) and fall back to the text if the picture can't go out.
+    Otherwise the text goes first and the picture, if any, follows.
     Returns {recipient: None | error}."""
     from telethon import TelegramClient, functions, types
     from telethon.sessions import StringSession
     session = os.getenv('TG_STRING_SESSION', '').strip()
+    caption = message.split('\n', 1)[0] + '\nnditzik.github.io/nidam-markets'
     results = {}
     async with TelegramClient(StringSession(session) if session else 'session',
                               int(os.getenv('TG_API_ID')), os.getenv('TG_API_HASH')) as client:
+        async def deliver(to, coro_fn):
+            try:
+                await coro_fn()
+            except ValueError:
+                # A phone number resolves only once it's a contact of the sending account.
+                await client(functions.contacts.ImportContactsRequest([
+                    types.InputPhoneContact(client_id=0, phone=to, first_name=to, last_name='')]))
+                await coro_fn()
+
         for to in recipients:
             try:
-                try:
-                    await client.send_message(to, message)
-                except ValueError:
-                    # A phone number resolves only once it's a contact of the sending account.
-                    await client(functions.contacts.ImportContactsRequest([
-                        types.InputPhoneContact(client_id=0, phone=to, first_name=to, last_name='')]))
-                    await client.send_message(to, message)
-                results[to] = None
-                print(f'Sent to {to}.')
-                if image:
+                if image and comic_only:
                     try:
-                        await client.send_file(to, image)
+                        await deliver(to, lambda: client.send_file(to, image, caption=caption))
                         print(f'Comic sent to {to}.')
                     except Exception as e:
-                        print(f'Comic to {to} failed: {type(e).__name__}: {e}')
+                        print(f'Comic to {to} failed ({type(e).__name__}: {e}); sending the text.')
+                        await deliver(to, lambda: client.send_message(to, message))
+                        print(f'Sent text to {to}.')
+                else:
+                    await deliver(to, lambda: client.send_message(to, message))
+                    print(f'Sent to {to}.')
+                    if image:
+                        try:
+                            await client.send_file(to, image)
+                            print(f'Comic sent to {to}.')
+                        except Exception as e:
+                            print(f'Comic to {to} failed: {type(e).__name__}: {e}')
+                results[to] = None
             except Exception as e:
                 results[to] = f'{type(e).__name__}: {e}'
                 print(f'FAILED to send to {to}: {results[to]}')
@@ -1278,7 +1295,7 @@ def main():
             print(message)
             print(f'\n--- test mode: not sent, nothing saved ({len(message)} chars, comic: {image}) ---')
             return
-        results = asyncio.run(send(message, [args.resend_to] if args.resend_to else RECIPIENTS, image))
+        results = asyncio.run(send(message, [args.resend_to] if args.resend_to else RECIPIENTS, image, comic_only=True))
         if all(results.values()):
             print('Weekly summary not sent to anyone.')
             return 1
@@ -1308,7 +1325,7 @@ def main():
             print(message)
             print(f'\n--- test mode: not sent, nothing saved ({len(message)} chars, comic: {image}) ---')
             return
-        results = asyncio.run(send(message, [args.resend_to] if args.resend_to else RECIPIENTS, image))
+        results = asyncio.run(send(message, [args.resend_to] if args.resend_to else RECIPIENTS, image, comic_only=True))
         if all(results.values()):
             print('Afternoon brief not sent to anyone.')
             return 1
@@ -1361,7 +1378,7 @@ def main():
         print(f'\n--- test mode: not sent, nothing saved ({len(message)} chars, comic: {image}) ---')
         return
 
-    results = asyncio.run(send(message, RECIPIENTS, image))
+    results = asyncio.run(send(message, RECIPIENTS, image, comic_only=True))
     if all(results.values()):
         print('Brief not sent to anyone.')
         return 1
