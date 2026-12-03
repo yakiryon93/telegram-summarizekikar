@@ -59,6 +59,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch as it is now, not as it was when the run was queued: a run
+          # that waited behind another must see the state that run saved, or it
+          # sends the brief a second time.
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
