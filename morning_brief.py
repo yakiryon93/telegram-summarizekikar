@@ -30,10 +30,17 @@ DATA_DIR = os.getenv('BRIEF_DATA_DIR', '').strip()
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORTFOLIO_FILE = os.path.join(HERE, 'portfolio.json')
 STATE_FILE = os.path.join(HERE, 'brief_state.json')
-MODEL = 'claude-opus-4-8'  # same model as summarizer.py
+MODEL = 'claude-opus-4-8'        # Saturday summary comic (once a week)
+DAILY_MODEL = 'claude-sonnet-5-5'  # morning and after-open briefs: cheaper, enough for these short texts
+DAILY_EFFORT = {'effort': 'low'}   # short, fact-bound writing; keeps thinking (and cost) small
+
+
+def first_text(response):
+    """The text of a reply (Sonnet 5.5 can put a thinking block first)."""
+    return next((b.text for b in response.content if b.type == 'text'), '').strip()
 KOBI = '+972504501509'     # same recipient as summarizer.py
 ITZIK = '+972503121948'    # Itzik Nidam
-RECIPIENTS = [KOBI, ITZIK]
+RECIPIENTS = [KOBI]  # Itzik removed on request (6.12.2026); ITZIK kept for one-off sends
 
 START_CASH = 10_000.0
 POSITION_SIZE = 1_000.0
@@ -218,8 +225,9 @@ def llm_market_sentences(analysis, facts_text, session_word='אתמול'):
         import anthropic
         client = anthropic.Anthropic(api_key=key)
         response = client.messages.create(
-            model=MODEL,
-            max_tokens=400,
+            model=DAILY_MODEL,
+            max_tokens=2000,
+            output_config=DAILY_EFFORT,
             messages=[{
                 'role': 'user',
                 'content': f"""אתה כותב את פסקת השוק בבריף בוקר בטלגרם למשקיע פרטי.
@@ -235,7 +243,7 @@ def llm_market_sentences(analysis, facts_text, session_word='אתמול'):
 {source}""",
             }],
         )
-        text = response.content[0].text.strip()
+        text = first_text(response)
     except Exception as e:
         print(f'LLM failed: {type(e).__name__}: {e}')
         return None
@@ -804,9 +812,9 @@ def afternoon_why(now, market, items, reac, movers, pf, use_llm=True):
         try:
             import anthropic
             client = anthropic.Anthropic(api_key=key)
-            resp = client.messages.create(model=MODEL, max_tokens=1200,
+            resp = client.messages.create(model=DAILY_MODEL, max_tokens=4000, output_config=DAILY_EFFORT,
                                           messages=[{'role': 'user', 'content': prompt}])
-            text = resp.content[0].text.strip()
+            text = first_text(resp)
         except Exception as e:
             print(f'LLM failed (afternoon): {type(e).__name__}: {e}')
             text = None
@@ -1111,9 +1119,11 @@ def story_panels(kind, message, extra=''):
     try:
         import anthropic
         client = anthropic.Anthropic(api_key=key)
+        daily = kind != 'weekly'
         response = client.messages.create(
-            model=MODEL,
-            max_tokens=1500,
+            model=DAILY_MODEL if daily else MODEL,
+            max_tokens=5000 if daily else 2500,
+            **({'output_config': DAILY_EFFORT} if daily else {}),
             messages=[{'role': 'user', 'content': f"""אתה כותב קומיקס של בריף שוק ההון למשקיעים פרטיים, בעברית פשוטה וקלילה.
 כתוב 6 פאנלים לפי הסדר:
 {spec}
@@ -1132,7 +1142,7 @@ def story_panels(kind, message, extra=''):
 החומר:
 {source}"""}],
         )
-        text = response.content[0].text.strip()
+        text = first_text(response)
         text = text[text.find('{'):text.rfind('}') + 1]
         panels = json.loads(text)['panels']
     except Exception as e:
