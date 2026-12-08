@@ -3,20 +3,9 @@
   "start_cash": 10000.0,
   "start_date": "2026-10-29",
   "spy_start": 769.36,
-  "cash": 804.337256498166,
-  "last_day": "2026-12-04",
+  "cash": 1756.5230488478928,
+  "last_day": "2026-12-07",
   "positions": [
-    {
-      "sym": "FTRE",
-      "name": "Fortrea Holdings Inc",
-      "entry": 21.96,
-      "stop": 18.22,
-      "target": 29.44,
-      "shares": 45.537340619307834,
-      "cost": 1000.0,
-      "bought": "2026-11-06",
-      "edition": "2026-11-06"
-    },
     {
       "sym": "OABI",
       "name": "Omniab Inc",
@@ -304,6 +293,23 @@
       "ret": 11.773282303626754,
       "reason": "יעד",
       "days": 18
+    },
+    {
+      "sym": "FTRE",
+      "name": "Fortrea Holdings Inc",
+      "entry": 21.96,
+      "stop": 18.22,
+      "target": 29.44,
+      "shares": 45.537340619307834,
+      "cost": 1000.0,
+      "bought": "2026-11-06",
+      "edition": "2026-11-06",
+      "sold": "2026-12-07",
+      "exit": 20.91,
+      "pnl": -47.81420765027315,
+      "ret": -4.781420765027322,
+      "reason": "20 ימי מסחר",
+      "days": 20
     }
   ]
 }
