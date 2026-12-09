@@ -3,8 +3,8 @@
   "start_cash": 10000.0,
   "start_date": "2026-10-29",
   "spy_start": 769.36,
-  "cash": 1756.5230488478928,
-  "last_day": "2026-12-07",
+  "cash": 756.5230488478928,
+  "last_day": "2026-12-08",
   "positions": [
     {
       "sym": "OABI",
@@ -82,6 +82,17 @@
       "cost": 1000.0,
       "bought": "2026-12-04",
       "edition": "2026-12-04"
+    },
+    {
+      "sym": "BTSG",
+      "name": "",
+      "entry": 69.79,
+      "stop": null,
+      "target": null,
+      "shares": 14.328700386874909,
+      "cost": 1000.0,
+      "bought": "2026-12-08",
+      "edition": "2026-12-08"
     }
   ],
   "closed": [
