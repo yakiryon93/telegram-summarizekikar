@@ -59,17 +59,32 @@ def summarize(messages):
     return response.content[0].text
 
 
+def fallback_digest(posts, today, top=5, max_len=350):
+    """Plain weekly digest without AI: the most-viewed posts of the week."""
+    best = sorted(posts, key=lambda p: p[0], reverse=True)[:top]
+    lines = [f'📰 כיכר השוק - הפוסטים הנצפים של השבוע\n🗓 {today}',
+             f'({len(posts)} הודעות השבוע. הפעם בלי ניתוח AI.)', '']
+    for i, (views, text) in enumerate(best, 1):
+        t = ' '.join(text.split())
+        if len(t) > max_len:
+            t = t[:max_len].rsplit(' ', 1)[0] + '…'
+        lines.append(f'{i}. 👁 {views:,}\n{t}\n')
+    return '\n'.join(lines)[:4000]
+
+
 async def main():
     async with TelegramClient(make_session(), API_ID, API_HASH) as client:
         print(f'[{datetime.now()}] Fetching messages...')
 
         since = datetime.now(timezone.utc) - timedelta(days=7)
         messages = []
+        posts = []  # (views, text) for the no-AI fallback
         async for message in client.iter_messages(CHANNEL, limit=2000):
             if message.date < since:
                 break
             if message.text and message.text.strip():
                 messages.append(message.text.strip())
+                posts.append((message.views or 0, message.text.strip()))
 
         messages = list(reversed(messages))
         print(f'Found {len(messages)} messages')
@@ -83,7 +98,15 @@ async def main():
             await client.send_message(KOBI, f'📭 תובנות שבועיות {today} - לא נמצאו הודעות בשבוע האחרון.')
             return
 
-        summary = summarize(messages)
+        try:
+            summary = summarize(messages)
+        except Exception as e:
+            # AI unavailable (e.g. no API credit): still send something useful,
+            # then fail the job so GitHub flags the problem.
+            print(f'LLM failed: {type(e).__name__}: {e}')
+            await client.send_message(KOBI, fallback_digest(posts, today))
+            print('Fallback digest sent (no AI).')
+            raise SystemExit(1)
         msg = f'🧠 תובנות שבועיות - כיכר השוק\n🗓 {today}\n\n{summary}'
         await client.send_message(KOBI, msg)
         print('Summary sent!')
