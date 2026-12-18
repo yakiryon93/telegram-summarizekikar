@@ -3,31 +3,9 @@
   "start_cash": 10000.0,
   "start_date": "2026-10-29",
   "spy_start": 769.36,
-  "cash": 718.8992864716552,
-  "last_day": "2026-12-16",
+  "cash": 900.354080839521,
+  "last_day": "2026-12-17",
   "positions": [
-    {
-      "sym": "HAE",
-      "name": "Haemonetics Corp",
-      "entry": 122.86,
-      "stop": null,
-      "target": null,
-      "shares": 8.139345596614032,
-      "cost": 1000.0,
-      "bought": "2026-11-18",
-      "edition": "2026-11-18"
-    },
-    {
-      "sym": "SONO",
-      "name": "",
-      "entry": 17.76,
-      "stop": null,
-      "target": null,
-      "shares": 56.306306306306304,
-      "cost": 1000.0,
-      "bought": "2026-11-18",
-      "edition": "2026-11-18"
-    },
     {
       "sym": "OKTA",
       "name": "Okta Inc Cl A",
@@ -93,6 +71,28 @@
       "cost": 1000.0,
       "bought": "2026-12-16",
       "edition": "2026-12-16"
+    },
+    {
+      "sym": "CDW",
+      "name": "CDW Corp",
+      "entry": 180.3,
+      "stop": null,
+      "target": null,
+      "shares": 5.546311702717692,
+      "cost": 1000.0,
+      "bought": "2026-12-17",
+      "edition": "2026-12-17"
+    },
+    {
+      "sym": "DG",
+      "name": "Dollar General Corp",
+      "entry": 140.44,
+      "stop": null,
+      "target": null,
+      "shares": 7.120478496154941,
+      "cost": 1000.0,
+      "bought": "2026-12-17",
+      "edition": "2026-12-17"
     }
   ],
   "closed": [
@@ -336,6 +336,40 @@
       "exit": 4.86,
       "pnl": -37.62376237623755,
       "ret": -3.7623762376237546,
+      "reason": "20 ימי מסחר",
+      "days": 20
+    },
+    {
+      "sym": "HAE",
+      "name": "Haemonetics Corp",
+      "entry": 122.86,
+      "stop": null,
+      "target": null,
+      "shares": 8.139345596614032,
+      "cost": 1000.0,
+      "bought": "2026-11-18",
+      "edition": "2026-11-18",
+      "sold": "2026-12-17",
+      "exit": 133.67,
+      "pnl": 87.98632589939757,
+      "ret": 8.798632589939759,
+      "reason": "20 ימי מסחר",
+      "days": 20
+    },
+    {
+      "sym": "SONO",
+      "name": "",
+      "entry": 17.76,
+      "stop": null,
+      "target": null,
+      "shares": 56.306306306306304,
+      "cost": 1000.0,
+      "bought": "2026-11-18",
+      "edition": "2026-11-18",
+      "sold": "2026-12-17",
+      "exit": 19.42,
+      "pnl": 93.46846846846847,
+      "ret": 9.346846846846857,
       "reason": "20 ימי מסחר",
       "days": 20
     }
