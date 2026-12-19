@@ -2,14 +2,8 @@ name: Morning Brief
 
 on:
   schedule:
-    # Target 09:00 Israel, Mon–Fri. GitHub starts scheduled runs in this repo
-    # hours late (and :00 is the busiest minute), so several off-minute crons
-    # run between 06:07 and 12:37 UTC. morning_brief.py sends on the first run
-    # that lands between 09:00 and 16:00 Israel time, once a day.
-    - cron: '7,37 6-12 * * 1-5'
-    # Afternoon brief, target 17:30 Israel (an hour after the US open); a backup
-    # for the scheduled task that triggers it on time. Sends 17:30–21:00, once a day.
-    - cron: '7,37 15-17 * * 1-5'
+    # The weekday morning (09:00) and afternoon (17:30) briefs were cancelled on
+    # 19.12; they can still be sent by hand with workflow_dispatch.
     # Saturday weekly summary, target 12:15 Israel; a backup for the scheduled
     # task that triggers it on time. Sends 12:15–20:00, once a Saturday.
     - cron: '17,47 10-13 * * 6'
